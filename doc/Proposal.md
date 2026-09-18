@@ -45,10 +45,10 @@ In short, our application is a combination of:
 ## Realness
 Following are the real datasets as baseline datasets for our application, as well as an API to update the data live:
 
-| Dataset Name | Source | Number of Entries | Size |
-|:-------------:|:-------------:|:-------------:|:-------------:|
-| Global Air Pollution Dataset | https://www.kaggle.com/datasets/hasibalmuzdadid/global-air-pollution-dataset?resource=download| $23.5 \times 10^3$ | $1.63$ MB |
-| World Cities Dataset | https://simplemaps.com/data/world-cities | $50.2 \times 10^3$ | $5.08$  MB |
+| Dataset Name | Source | Format | Cardinality (rows) | Degree (columns) | Size | Information Captured |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Global Air Pollution Dataset | [Kaggle](https://www.kaggle.com/datasets/hasibalmuzdadid/global-air-pollution-dataset?resource=download) | CSV | ~23,500 rows | 12 columns | 1.63 MB | Country name, city name, overall AQI value and AQI category, and pollutant-specific AQI values and categories for CO, Ozone ($O_3$), Nitrogen Dioxide ($NO_2$), and fine particulate matter ($PM_{2.5}$) |
+| World Cities Dataset | [SimpleMaps](https://simplemaps.com/data/world-cities) | CSV | ~50,200 rows | 11 columns | 5.08 MB | City name (Unicode and ASCII), latitude, longitude, country name, ISO country codes (alpha-2, alpha-3), admin region name and code, capital status, and population estimate.
 
 API (Open-Meteo): https://open-meteo.com/en/docs. URL API usage:
 ```
@@ -65,7 +65,7 @@ This is the response of the API query above:
 <p align="center">
   <img src="../images/OpenMeteoAPIResponse.png" alt="Centered Image" width="650">
 </p>
-<p align="center"><em>Figure 1. Response of Open-Meteo API with query where latitude = 52.52, longitude=13.41, and list of pollutants is pm10, pm2_5, carbon_monoxide, nitrogen_dioxide, ozone. The returning format is JSON.</em></p>
+<p align="center"><em>Figure 1. Response of Open-Meteo API with query where latitude = 52.52, longitude=13.41, and list of pollutants is PM10, PM2.5, carbon_monoxide, nitrogen_dioxide, ozone. The returning format is JSON.</em></p>
 
 ## Functionality
 In this section, we will be presenting our idea on the list of functionalities that our application would include in the first subsection. For the second subsection, we would like to introduce a low-fidelity UI Mock Up of our 2 main pages: the Homepage (Interactive Map and Filters), and the city detail page.
