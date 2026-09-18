@@ -8,14 +8,14 @@ With the complication of air pollution that leads to the complication of climate
 ## Creative Components:
 We are intending to include these creative components in our web application:
 1. **Interactive world map:** A good creative component that we are planning to implement for  our application is an interactive world map. The map will be divided into cities and display every city’s name and air pollution index. This will involve some level of engineering because we have to determine each city’s location and map it to the city’s air pollution index, which lies in a different data set, in order to provide a correct visualization of the global air pollution indices. Also, since the number of cities in the world and the range of the city sizes are enormous, we also need to find a way to automatically adjust the font size for each city such that the texts do not overlap or vanish. (See UI mockup below for an intended UI design of this feature)
-2. **Semi-live daily update on pollution data:** These updates includes updates on pollutant measurements and their trends presented with line charts.
+2. **Live hourly update on pollution data:** These updates includes updates on pollutant measurements and their trends presented with line charts.
 
 ## Usefulness
 
 Air pollution is one of the most severe environmental issues nowadays, yet people lack accessibility to a clear, global picture of air quality conditions. Our application addresses this gap by providing a city-level visualization for statistics of air pollution data across the world. With our application, users can explore, compare, and track air quality in cities they care about, whether it is their next vacation destination, their home country or where they are residing.
 
 ### Basic functions
-1. The core of our application is an interactive world map where users can visually browse air quality conditions across thousands of cities simultaneously. Clicking any city will open a detailed panel displaying its Air Quality Index (AQI) and pollutants (PM2.5, PM10, e.t.c), historical trends and semi-live  updated readings pulled from the Open-Meteo API (see UI mock up below). 
+1. The core of our application is an interactive world map where users can visually browse air quality conditions across thousands of cities simultaneously. Clicking any city will open a detailed panel displaying its Air Quality Index (AQI) and pollutants (PM2.5, PM10, e.t.c), historical trends and live  updated readings pulled from the Open-Meteo API (see UI mock up below). 
 2. Users can also use a search bar to filter by pollution severity level, region, or country to narrow the map’s focus.
 
 ### Simple features
@@ -27,7 +27,7 @@ Air pollution is one of the most severe environmental issues nowadays, yet peopl
 ### Complex features
 1. Interactive world map with auto-adjusted city labels to prevent overlap
 2. Historical AQI trend per city, combining database queries.
-3. Semi-live air quality updates buffered throughout the day and released on a daily cycle
+3. live air quality updates buffered throughout the day and released on an hourly cycle
 4. Filtering cities by a certain set of characteristics. For example, AQI range, pollutant type, or region.
 
 ### Similar applications
@@ -39,11 +39,11 @@ There are applications similar to ours. We analyzed their overlap with our appli
 
 In short, our application is a combination of:
 1. A city-level interactive world map for visual global comparison
-2. Historical trend data alongside semi-live readings in one unified view
+2. Historical trend data alongside live readings in one unified view
 3. A clean, accessible interface designed specifically focusing on air quality awareness.
 
 ## Realness
-Following are the real datasets as baseline datasets for our application, as well as an API to update the data semi-live:
+Following are the real datasets as baseline datasets for our application, as well as an API to update the data live:
 
 | Dataset Name | Source | Number of Entries | Size |
 |:-------------:|:-------------:|:-------------:|:-------------:|
@@ -92,3 +92,40 @@ This is the response of the API query above:
         <figcaption><em>Figure 1. Response of Open-Meteo API with query where latitude = 52.52, longitude=13.41, and list of pollutants is pm10, pm2_5, carbon_monoxide, nitrogen_dioxide, ozone. The returning format is JSON. </em></figcaption>
     </figure>
 </div>
+
+## Functionality
+In this section, we will be presenting our idea on the list of functionalities that our application would include in the first subsection. For the second subsection, we would like to introduce a low-fidelity UI Mock Up of our 2 main pages: the Homepage (Interactive Map and Filters), and the city detail page.
+
+### List of intended functionalities
+1. **Interactive air quality view:** The user would submit a query when clicking a city on the interactive map with {country, city} data to retrieve and display detailed pollution statistics (AQI, PM2.5, PM10, NO2, O3, CO) for that specific city.
+2. **Live air quality logging:** The server would query the Open-Meteo API for each city using {longitude, latitude, list of pollutants} throughout the day, buffering results and flushing them to the database **hourly**, inserting records with {city_id, timestamp, PM2.5, PM10, NO2, O3, CO, AQI} where (city_id, timestamp) forms the primary key. There are $2$ main reasons for an "hourly" interval of these live data updates:(1) Open-Meteo API response are usually hourly updated (2) Previous studies [2][3][4] suggested that hourly monitoring of air pollutants and AQI are essentials since they significantly fluctuate between hours.
+3. **Filter and sort cities:** The user would submit a form when applying a filter on the map with {AQI range, pollutant type, region} to narrow down which cities are displayed, and sorts results by {AQI value, city name, country}.
+4. **Historical trend query:** The user would submit a query when selecting a city and a time range with {city, start_date, end_date} to retrieve and display historical AQI records for that city as a trend chart.
+
+### Low-fidelity UI Mock up
+
+<div style="text-align: center;">
+    <figure>
+        <img src="../images/UI/Mock up/CS411_Home_WorldMap.png" alt="Centered Image" width="650">
+        <figcaption><em>Figure 2. Home page/World Map page. The dots are just drawn as examples. The meaning of the grid is that we will use longitude and latitude to map real locations of cities onto the interactive map. The map drawing in the figure is temporarily from pngtree [1] for mock up purposes only. We will render the interactive map when we implement our application. </em></figcaption>
+    </figure>
+</div>
+
+<div style="text-align: center;">
+    <figure>
+        <img src="../images/UI/Mock up/CS411_CityDetailPage.png" alt="Centered Image" width="650">
+        <figcaption><em>Figure 3. City Details page with trends of pollutants interpretted as line charts and live-updated pollutants measurement. A compact representation of a city's air quality.</em></figcaption>
+    </figure>
+</div>
+
+## Project work distribution
+
+## References
+
+[1] PNG Tree. Planet Earth Map With Grid Coordinates Meridians And Parallels Vector Premium Template. PNG Tree. https://pngtree.com/freepng/planet-earth-map-with-grid-coordinates-meridians-and-parallels-vector_10962641.html
+
+[2] Son, Ji-Young, and Michelle L Bell. “The relationships between short-term exposure to particulate matter and mortality in Korea: Impact of particulate matter exposure metrics for sub-daily exposures.” Environmental research letters : ERL [Web site] vol. 8,1 (2013): 014015. doi:10.1088/1748-9326/8/1/014015 
+
+[3] Yorifuji, T., Suzuki, E. & Kashima, S. Hourly differences in air pollution and risk of respiratory disease in the elderly: a time-stratified case-crossover study. Environ Health 13, 67 (2014). https://doi.org/10.1186/1476-069X-13-67
+
+[4] Zhang, W., Ruan, Y. & Ling, J. Short term effects of changes in air pollutant concentrations during peaks traffic hours on hospitalization for respiratory diseases. Sci Rep 15, 25466 (2025). https://doi.org/10.1038/s41598-025-10532-x
