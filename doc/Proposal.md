@@ -51,42 +51,18 @@ Following are the real datasets as baseline datasets for our application, as wel
 | World Cities Dataset | https://simplemaps.com/data/world-cities | $50.2 \times 10^3$ | $5.08$  MB |
 
 API (Open-Meteo): https://open-meteo.com/en/docs. URL API usage:
-<div style="display: flex; justify-content: center;">
-
-<div style="
-    border: 2px solid #555;
-    padding: 15px;
-    border-radius: 8px;
-    background-color: #9feccd;
-    text-align: center;
-    max-width: 650px;
-    color: blue;
-">
+```
 https://air-quality-api.open-meteo.com/v1/air-quality?latitude={latitude}&longitude={longitude}&hourly={list of pollutants}
-</div>
-
-</div>
+```
 
 An example of the API query usage for the case where latitude=52.52, longitude=13.41, list of pollutants = {pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone} is as below:
 API (Open-Meteo): https://open-meteo.com/en/docs. URL API usage:
-<div style="display: flex; justify-content: center;">
-
-<div style="
-    border: 2px solid #555;
-    padding: 15px;
-    border-radius: 8px;
-    background-color: #9feccd;
-    text-align: center;
-    max-width: 500px;
-    color: blue;
-">
-https://air-quality-api.open-meteo.com/v1/air-quality?latitude=52.52&longitude=13.41&hourly=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone 
-</div>
-
-</div>
+```
+https://air-quality-api.open-meteo.com/v1/air-quality?latitude=52.52&longitude=13.41&hourly=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone
+```
 
 This is the response of the API query above:
-<div style="text-align: center;">
+<div align="center">
     <figure>
         <img src="../images/OpenMeteoAPIResponse.png" alt="Centered Image" width="650">
         <figcaption><em>Figure 1. Response of Open-Meteo API with query where latitude = 52.52, longitude=13.41, and list of pollutants is pm10, pm2_5, carbon_monoxide, nitrogen_dioxide, ozone. The returning format is JSON. </em></figcaption>
@@ -104,14 +80,14 @@ In this section, we will be presenting our idea on the list of functionalities t
 
 ### Low-fidelity UI Mock up
 
-<div style="text-align: center;">
+<div align="center">
     <figure>
         <img src="../images/UI/Mock up/CS411_Home_WorldMap.png" alt="Centered Image" width="650">
         <figcaption><em>Figure 2. Home page/World Map page. The dots are just drawn as examples. The meaning of the grid is that we will use longitude and latitude to map real locations of cities onto the interactive map. The map drawing in the figure is temporarily from pngtree [1] for mock up purposes only. We will render the interactive map when we implement our application. </em></figcaption>
     </figure>
 </div>
 
-<div style="text-align: center;">
+<div align="center">
     <figure>
         <img src="../images/UI/Mock up/CS411_CityDetailPage.png" alt="Centered Image" width="650">
         <figcaption><em>Figure 3. City Details page with trends of pollutants interpretted as line charts and live-updated pollutants measurement. A compact representation of a city's air quality.</em></figcaption>
