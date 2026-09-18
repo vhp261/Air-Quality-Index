@@ -62,12 +62,10 @@ https://air-quality-api.open-meteo.com/v1/air-quality?latitude=52.52&longitude=1
 ```
 
 This is the response of the API query above:
-<div align="center">
-    <figure>
-        <img src="../images/OpenMeteoAPIResponse.png" alt="Centered Image" width="650">
-        <figcaption><em>Figure 1. Response of Open-Meteo API with query where latitude = 52.52, longitude=13.41, and list of pollutants is pm10, pm2_5, carbon_monoxide, nitrogen_dioxide, ozone. The returning format is JSON. </em></figcaption>
-    </figure>
-</div>
+<p align="center">
+  <img src="../images/OpenMeteoAPIResponse.png" alt="Centered Image" width="650">
+</p>
+<p align="center"><em>Figure 1. Response of Open-Meteo API with query where latitude = 52.52, longitude=13.41, and list of pollutants is pm10, pm2_5, carbon_monoxide, nitrogen_dioxide, ozone. The returning format is JSON.</em></p>
 
 ## Functionality
 In this section, we will be presenting our idea on the list of functionalities that our application would include in the first subsection. For the second subsection, we would like to introduce a low-fidelity UI Mock Up of our 2 main pages: the Homepage (Interactive Map and Filters), and the city detail page.
@@ -80,19 +78,15 @@ In this section, we will be presenting our idea on the list of functionalities t
 
 ### Low-fidelity UI Mock up
 
-<div align="center">
-    <figure>
-        <img src="../images/UI/Mock up/CS411_Home_WorldMap.png" alt="Centered Image" width="650">
-        <figcaption><em>Figure 2. Home page/World Map page. The dots are just drawn as examples. The meaning of the grid is that we will use longitude and latitude to map real locations of cities onto the interactive map. The map drawing in the figure is temporarily from pngtree [1] for mock up purposes only. We will render the interactive map when we implement our application. </em></figcaption>
-    </figure>
-</div>
+<p align="center">
+  <img src="../images/UI/Mock up/CS411_Home_WorldMap.png" alt="Centered Image" width="650">
+</p>
+<p align="center"><em>Figure 2. Home page/World Map page. The dots are just drawn as examples. The meaning of the grid is that we will use longitude and latitude to map real locations of cities onto the interactive map. The map drawing in the figure is temporarily from pngtree [1] for mock up purposes only. We will render the interactive map when we implement our application.</em></p>
 
-<div align="center">
-    <figure>
-        <img src="../images/UI/Mock up/CS411_CityDetailPage.png" alt="Centered Image" width="650">
-        <figcaption><em>Figure 3. City Details page with trends of pollutants interpretted as line charts and live-updated pollutants measurement. A compact representation of a city's air quality.</em></figcaption>
-    </figure>
-</div>
+<p align="center">
+  <img src="../images/UI/Mock up/CS411_CityDetailPage.png" alt="Centered Image" width="650">
+</p>
+<p align="center"><em>Figure 3. City Details page with trends of pollutants interpretted as line charts and live-updated pollutants measurement. A compact representation of a city's air quality.</em></p>
 
 ## Project work distribution
 We will be dividing our work into $6$ main parts:
