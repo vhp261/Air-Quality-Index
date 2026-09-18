@@ -21,3 +21,7 @@ You should make sure you keep your project root files up-to-date. Information fo
 
 ## Code Contribution
 Individual code contribution will be used to evaluate individual contribution to the project. -->
+1. Nhat (nhatb2): Database Conceptual Model & Live air quality logging
+2. Bill (billn2): User Interface Implementation & Interactive air quality view
+3. Duy Anh (dahong2):
+4. Hoang (vhphan2): 
