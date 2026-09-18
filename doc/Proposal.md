@@ -119,6 +119,19 @@ In this section, we will be presenting our idea on the list of functionalities t
 </div>
 
 ## Project work distribution
+We will be dividing our work into $6$ main parts:
+1. Database Conceptual Model
+2. User Interface Implementation
+3. Functionality 1: Interactive air quality view
+4. Functionality 2: Live air quality logging
+5. Functionality 3: Filter and sort cities
+6. Functionality 4: Historical trend query
+
+Following are the work distribution among our teammates:
+1. Nhat (nhatb2): Database Conceptual Model and Functionality 2
+2. Bill (billn2): User Interface Implementation + Functionality 1
+3. Duy Anh (dahong2):
+4. Hoang (vhphan2): 
 
 ## References
 
