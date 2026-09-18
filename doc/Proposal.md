@@ -56,7 +56,6 @@ https://air-quality-api.open-meteo.com/v1/air-quality?latitude={latitude}&longit
 ```
 
 An example of the API query usage for the case where latitude=52.52, longitude=13.41, list of pollutants = {pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone} is as below:
-API (Open-Meteo): https://open-meteo.com/en/docs. URL API usage:
 ```
 https://air-quality-api.open-meteo.com/v1/air-quality?latitude=52.52&longitude=13.41&hourly=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone
 ```
@@ -100,8 +99,8 @@ We will be dividing our work into $6$ main parts:
 Following are the work distribution among our teammates:
 1. Nhat (nhatb2): Database Conceptual Model & Live air quality logging
 2. Bill (billn2): User Interface Implementation & Interactive air quality view
-3. Duy Anh (dahong2):
-4. Hoang (vhphan2): 
+3. Duy Anh (dahong2): Historical trend query
+4. Hoang (vhphan2): Filter and sort cities
 
 ## References
 

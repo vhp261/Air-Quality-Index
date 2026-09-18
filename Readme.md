@@ -14,6 +14,8 @@ Eash submission should be in it's own [release](https://docs.github.com/en/repos
 
 ## Preparing for your release (Releases Summary)
 
+stage.0: established repository for future stages + Teaminfo (see Teaminfo.md for more detail regarding our team)
+
 ## Code Contribution
 
 <!--## Keeping things up-to-date
@@ -23,5 +25,5 @@ You should make sure you keep your project root files up-to-date. Information fo
 Individual code contribution will be used to evaluate individual contribution to the project. -->
 1. Nhat (nhatb2): Database Conceptual Model & Live air quality logging
 2. Bill (billn2): User Interface Implementation & Interactive air quality view
-3. Duy Anh (dahong2):
-4. Hoang (vhphan2): 
+3. Duy Anh (dahong2): Historical trend query
+4. Hoang (vhphan2): Filter and sort cities
