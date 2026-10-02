@@ -312,3 +312,13 @@ The resulting relations are in BCNF, and the decomposition preserves the functio
 ## 6. Final Schema After Normalization
 
 Final schema after normalization + update to github (merge database_design with main) (billn2)
+- `Country(iso2: CHAR(2) [PK], iso3: CHAR(3), country_name: VARCHAR(255))`
+- `City(city_id: INT [PK], name: VARCHAR(255), ascii_name: VARCHAR(255), latitude: DECIMAL(9,6), longitude: DECIMAL(9,6), iso2: CHAR(2) [FK to Country.iso2], population: INT, admin_region: VARCHAR(255))`
+- `Users(user_id: INT [PK], username: VARCHAR(255), password_hash: VARCHAR(255), created_at: TIMESTAMP)`
+- `Favorites(user_id: INT [PK, FK to Users.user_id], city_id: INT [PK, FK to City.city_id])`
+-` AQICategory(category:VARCHAR(32) [PK], min_aqi_value: INT, max_aqi_value: INT)`
+- `AQIValueCategory(aqi_value: INT [PK], category: VARCHAR(32) [FK to AQICategory.category])`
+- `AQISnapshot(snapshot_id: INT [PK], city_id: INT [FK to City.city_id], co_aqi: INT, ozone_aqi: INT, pm25_aqi: INT, no2_aqi: INT, data_source: VARCHAR(256)), with (co_aqi, ozone_aqi, pm25_aqi, no2_aqi )`
+- `AQISnapshotAQI(co_aqi: INT, ozone_aqi: INT, pm25_aqi: INT, no2_aqi: INT [composite PK], aqi_value: INT [FK to AQIValueCategory.aqi_value])`
+- `LiveReading(reading_id: INT [PK], city_id: INT [FK to City.city_id], recorded_at: TIMESTAMP, pm25_aqi: INT, pm10_aqi: INT, no2_aqi: INT, ozone_aqi: INT, co_aqi: INT), with (pm25_aqi, pm10_aqi, no2_aqi, ozone_aqi, co_aqi)`
+- `LiveReadingAQI(pm25_aqi: INT, pm10_aqi: INT, no2_aqi: INT, ozone_aqi: INT, co_aqi: INT [composite PK], aqi_value: INT [FK to AQIValueCategory.aqi_value])`
