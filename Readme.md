@@ -16,6 +16,10 @@ Eash submission should be in it's own [release](https://docs.github.com/en/repos
 
 stage.0: established repository for future stages + Teaminfo (see Teaminfo.md for more detail regarding our team)
 
+stage.1: Detailed Project Description Release. Teaminfo updated with Project Title, Project Summary, and Team Name. Proposal inside doc folder as a markdown file (Proposal.md).
+
+stage.2: Conceptual Database Design detail with the UML diagram at `/doc/ConceptualDesign.md`. See **ONLY** the UML diagram at `/images/UML/CS411_City-level_AirQuality_UML_v3.png`.
+
 ## Code Contribution
 
 <!--## Keeping things up-to-date
