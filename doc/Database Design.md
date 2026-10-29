@@ -21,7 +21,7 @@ chmod +x cloud-sql-proxy
 gcloud sql instances describe free-trial-first-project --format="value(connectionName)"
 ```
 
-5. Start listening/hosting DB server with:
+5. Start listening/hosting DB server with (connection name from Nhat's attempt is cs411-team039-theballs:us-east1:free-trial-first-project):
 ```
 ./cloud-sql-proxy cs411-team039-theballs:us-east1:free-trial-first-project
 ```
@@ -36,6 +36,19 @@ mysql -h 127.0.0.1 -u root -p --get-server-public-key
 8. The current DB name is ```mydb```. To use this DB, run:
 ```
 USE mydb;
+```
+
+To access database from local device (Nhat's message to teammates):
+
+1. Connect via instance: free-trial-first-project instace -> Connections -> Networking -> Authorized networks -> Add network, and enter your current public IP (click "Use my IP"). Then in your local cmd:
+```
+export DB_HOST=<Public IP address of instance free-trial-first-project>
+```
+
+2. In another terminal, from repo root, set password and database name:
+```
+export DB_PASSWORD=<password from group chat>
+export DB_NAME=mydb
 ```
 
 ## Table creation
