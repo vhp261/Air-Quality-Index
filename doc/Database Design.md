@@ -166,6 +166,15 @@ CREATE TABLE LiveReading (
         REFERENCES LiveReadingAQI(pm25_aqi, pm10_aqi, no2_aqi, ozone_aqi, co_aqi)
 );
 ```
+
+### Checking implementation by opening another GCP Cloud Shell:
+
+After implementing the tables above, we opened another GCP Cloud Shell, connect to mysql and check for the tables. As shown in the image below, all tables indicated above were implemented and exist in the database:
+<p align="center">
+  <img src="../images/Database_Implementation/table_implementations.png" alt="Checking implementation by opening another GCP Cloud Shell" width="650">
+</p>
+<p align="center"><em>
+
 ## Advanced Query
 In this section, we have performed 3 advanced queries as below.
 ### Which country has which cities?
@@ -179,7 +188,10 @@ LIMIT 15;
 ```
 As the title said, this query is used to group the cities with the same iso2 (country) together for convenience and in the future implementations. The top 15 result can be seen below. 
 
-![Image][./images/city_country_group.png]
+<p align="center">
+  <img src="../images/Query_Results/city_country_group.png" alt="Which country has which cities!" width="650">
+</p>
+<p align="center"><em>
 
 ### Population Count per AQI Category
 ```
@@ -196,7 +208,10 @@ ORDER BY people DESC;
 ```
 This query is used to observe the population of the world that belongs in each AQI category (Moderate, Unhealthy, Good, etc).
 
-![Image][pop_count_per_category]
+<p align="center">
+  <img src="../images/Query_Results/pop_count_per_category.png" alt="Population Count per AQI Category" width="650">
+</p>
+<p align="center"><em>
 
 ### AQI Category of Country
 ```
@@ -219,5 +234,8 @@ ORDER BY t.avg_aqi DESC;
 ```
 This query is used to determine the AQI category of each country by getting the average aqi_value of all the cities within the country.
 
-![Image][aqi_category_per_country.png]
+<p align="center">
+  <img src="../images/Query_Results/aqi_category_per_country.png" alt="AQI Category of Countries" width="650">
+</p>
+<p align="center"><em>
 
