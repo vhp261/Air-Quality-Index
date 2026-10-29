@@ -166,3 +166,58 @@ CREATE TABLE LiveReading (
         REFERENCES LiveReadingAQI(pm25_aqi, pm10_aqi, no2_aqi, ozone_aqi, co_aqi)
 );
 ```
+## Advanced Query
+In this section, we have performed 3 advanced queries as below.
+### Which country has which cities?
+```
+SELECT co.country_name, c.name, c.population
+FROM Country co
+JOIN HasCity hc ON co.iso2 = hc.iso2
+LEFT JOIN City c ON hc.city_id = c.city_id
+ORDER BY co.country_name DESC, c.population DESC;
+LIMIT 15;
+```
+As the title said, this query is used to group the cities with the same iso2 (country) together for convenience and in the future implementations. The top 15 result can be seen below. 
+
+![Image][./images/city_country_group.png]
+
+### Population Count per AQI Category
+```
+SELECT vc.category,
+       SUM(c.population) AS people
+FROM City c
+JOIN AQISnapshot s ON s.city_id = c.city_id
+JOIN AQISnapshotAQI sa ON sa.co_aqi = s.co_aqi 
+	AND sa.ozone_aqi = s.ozone_aqi 
+	AND sa.pm25_aqi = s.pm25_aqi AND sa.no2_aqi = s.no2_aqi
+JOIN AQIValueCategory vc ON vc.aqi_value = sa.aqi_value
+GROUP BY vc.category
+ORDER BY people DESC;
+```
+This query is used to observe the population of the world that belongs in each AQI category (Moderate, Unhealthy, Good, etc).
+
+![Image][pop_count_per_category]
+
+### AQI Category of Country
+```
+SELECT t.country_name,
+       t.avg_aqi,
+       aqic.category AS avg_category
+FROM (
+    SELECT co.iso2, co.country_name, ROUND(AVG(aqisa.aqi_value)) AS avg_aqi
+    FROM Country co
+    JOIN HasCity hc ON co.iso2 = hc.iso2
+    JOIN AQISnapshot aqis ON hc.city_id = aqis.city_id
+    JOIN AQISnapshotAQI aqisa ON aqisa.co_aqi = aqis.co_aqi 
+		AND aqisa.ozone_aqi = aqis.ozone_aqi
+                AND aqisa.pm25_aqi = aqis.pm25_aqi AND aqisa.no2_aqi = aqis.no2_aqi
+    GROUP BY co.iso2, co.country_name
+) t
+JOIN AQICategory aqic
+  ON t.avg_aqi BETWEEN aqic.min_aqi_value AND aqic.max_aqi_value
+ORDER BY t.avg_aqi DESC;
+```
+This query is used to determine the AQI category of each country by getting the average aqi_value of all the cities within the country.
+
+![Image][aqi_category_per_country.png]
+
