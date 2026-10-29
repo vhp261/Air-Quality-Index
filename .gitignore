@@ -1,0 +1,6 @@
+*.csv
+*.exe
+*/__pycache__
+.vscode
+.vscode/
+.vscode/*
