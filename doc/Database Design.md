@@ -173,7 +173,6 @@ After implementing the tables above, we opened another GCP Cloud Shell, connect 
 <p align="center">
   <img src="../images/Database_Implementation/table_implementations.png" alt="Checking implementation by opening another GCP Cloud Shell" width="650">
 </p>
-<p align="center"><em>
 
 ## Advanced Query
 In this section, we have performed 3 advanced queries as below.
@@ -183,7 +182,7 @@ SELECT co.country_name, c.name, c.population
 FROM Country co
 JOIN HasCity hc ON co.iso2 = hc.iso2
 LEFT JOIN City c ON hc.city_id = c.city_id
-ORDER BY co.country_name DESC, c.population DESC;
+ORDER BY co.country_name DESC, c.population DESC
 LIMIT 15;
 ```
 As the title said, this query is used to group the cities with the same iso2 (country) together for convenience and in the future implementations. The top 15 result can be seen below. 
@@ -191,7 +190,6 @@ As the title said, this query is used to group the cities with the same iso2 (co
 <p align="center">
   <img src="../images/Query_Results/city_country_group.png" alt="Which country has which cities!" width="650">
 </p>
-<p align="center"><em>
 
 ### Population Count per AQI Category
 ```
@@ -211,7 +209,6 @@ This query is used to observe the population of the world that belongs in each A
 <p align="center">
   <img src="../images/Query_Results/pop_count_per_category.png" alt="Population Count per AQI Category" width="650">
 </p>
-<p align="center"><em>
 
 ### AQI Category of Country
 ```
@@ -237,5 +234,151 @@ This query is used to determine the AQI category of each country by getting the 
 <p align="center">
   <img src="../images/Query_Results/aqi_category_per_country.png" alt="AQI Category of Countries" width="650">
 </p>
-<p align="center"><em>
 
+---
+
+## Indexing Analysis
+
+In this section, we analyze the performance of our 3 advanced queries using `EXPLAIN ANALYZE` and test different indexing designs. We measure the optimizer's estimated execution cost rather than execution time to avoid variations from server load.
+
+### 1. Which country has which cities?
+
+```sql
+SELECT co.country_name, c.name, c.population
+FROM Country co
+JOIN HasCity hc ON co.iso2 = hc.iso2
+LEFT JOIN City c ON hc.city_id = c.city_id
+ORDER BY co.country_name DESC, c.population DESC
+LIMIT 15;
+```
+
+**Baseline (Default Indexes):** Cost = 20578
+The baseline scan performs a full table scan on `Country`, joins `HasCity` and `City` on their primary keys, and sorts all 50,250 joined rows in memory.
+
+<p align="center">
+  <img src="../images/Indexing/q1_baseline.png" alt="Query 1 Baseline" width="100%">
+</p>
+
+**Design 1: Index on `Country(country_name)`**
+We indexed `country_name` because it is the first `ORDER BY` key. The optimizer used it, replacing the table scan on `Country` with a covering index scan, but the cost stayed at 20578. Since the sort also uses `c.population` from another table, MySQL still has to join and sort all 50,250 rows, and scanning the 241-row `Country` table was already cheap (cost 24.4 either way).
+
+<p align="center">
+  <img src="../images/Indexing/q1_design1.png" alt="Query 1 Design 1" width="100%">
+</p>
+
+**Design 2: Index on `City(population)`**
+We indexed `population` because it is the second `ORDER BY` key. The optimizer ignored it and the cost stayed at 20578. `City` is reached by a primary key lookup on `city_id` for each joined row, which an index ordered by `population` cannot replace, and it cannot provide the sort order because `country_name` comes first. It only adds write overhead to the 50,250-row `City` table.
+
+<p align="center">
+  <img src="../images/Indexing/q1_design2.png" alt="Query 1 Design 2" width="100%">
+</p>
+
+**Design 3: Composite Index on `City(population, name)`**
+We indexed both non-key `City` columns the query reads (`name` and `population`), hoping for a covering index. The optimizer ignored it and the cost stayed at 20578. The index is keyed by `population`, so it cannot serve the lookup by `city_id`, and the clustered primary key already returns `name` and `population` in a single lookup.
+
+<p align="center">
+  <img src="../images/Indexing/q1_design3.png" alt="Query 1 Design 3" width="100%">
+</p>
+
+**Step 3: Final Index Selection and Justification:**
+We selected Design 1, the index on `Country(country_name)`, as our preferred indexing configuration. Among the three designs, it was the only one that changed MySQL's execution plan, replacing the full table scan on `Country` with a covering index scan. However, the estimated cost remained at 20,578, so this change did not demonstrate an overall performance improvement. Since `Country` contains only 241 rows, the additional storage and maintenance overhead is relatively small. In comparison, Designs 2 and 3 introduce additional indexes on the much larger `City` table without changing the execution plan. Therefore, Design 1 is our preferred candidate, although its measured cost is identical to the baseline.
+
+**Step 4: Explanation of Unchanged Performance:**
+All three indexing designs produced the same estimated cost of 20,578 because none eliminated the expensive sorting operation. The query sorts the joined results by `co.country_name DESC` and `c.population DESC` before applying `LIMIT 15`. Since these columns belong to different tables, indexing either column individually cannot directly provide the required ordering of the complete joined result. Design 1 enabled a covering index scan on `Country`, but the final sort remained necessary. Designs 2 and 3 were not selected by the optimizer because `City` rows were already retrieved efficiently through primary-key lookups on `city_id`. Consequently, all configurations retained the same overall execution cost.
+
+---
+
+### 2. Population Count per AQI Category
+
+```sql
+SELECT vc.category,
+       SUM(c.population) AS people
+FROM City c
+JOIN AQISnapshot s ON s.city_id = c.city_id
+JOIN AQISnapshotAQI sa ON sa.co_aqi = s.co_aqi 
+	AND sa.ozone_aqi = s.ozone_aqi 
+	AND sa.pm25_aqi = s.pm25_aqi AND sa.no2_aqi = s.no2_aqi
+JOIN AQIValueCategory vc ON vc.aqi_value = sa.aqi_value
+GROUP BY vc.category
+ORDER BY people DESC;
+```
+
+**Baseline (Default Indexes):** Cost = 14168
+The baseline plan drives from `AQISnapshotAQI` using its covering index, joins `AQIValueCategory` and `AQISnapshot`, joins `City` on its primary key, and aggregates the 13,544 matched rows into a temporary table.
+
+<p align="center">
+  <img src="../images/Indexing/q2_baseline.png" alt="Query 2 Baseline" width="100%">
+</p>
+
+**Design 1: Composite Index on `AQISnapshot(no2_aqi, city_id)`**
+We indexed two `AQISnapshot` join attributes, `no2_aqi` and `city_id`. The optimizer ignored it and the cost stayed at 14168. The existing foreign key index `co_aqi` already matches all four pollutant join columns (about 1.28 rows per lookup, cost 0.32), while the new index can only match on `no2_aqi`, so MySQL kept the existing one.
+
+<p align="center">
+  <img src="../images/Indexing/q2_design1.png" alt="Query 2 Design 1" width="100%">
+</p>
+
+**Design 2: Index on `City(population)`**
+We indexed `population` because it is aggregated by `SUM(c.population)`. The optimizer ignored it and the cost stayed at 14168. `City` rows are fetched by primary key lookup on `city_id`, which already returns `population`, and the `SUM` is computed on joined rows in a temporary table, so the index order doesn't matter.
+
+<p align="center">
+  <img src="../images/Indexing/q2_design2.png" alt="Query 2 Design 2" width="100%">
+</p>
+
+**Design 3: Composite Covering Index on `AQISnapshotAQI(pm25_aqi, ozone_aqi, co_aqi, no2_aqi, aqi_value)`**
+We indexed the four pollutant join columns plus `aqi_value`, leading with `pm25_aqi`. The optimizer kept using the existing `aqi_value` index and the cost stayed at 14168. That index already holds the same five columns (InnoDB appends the primary key to secondary indexes), and since the whole table is scanned, column order makes no difference.
+
+<p align="center">
+  <img src="../images/Indexing/q2_design3.png" alt="Query 2 Design 3" width="100%">
+</p>
+
+**Step 3: Final Index Selection and Justification:**
+We selected the baseline indexing configuration, without adding any new secondary indexes. All three designs produced the same estimated cost of 14,168, and none changed the optimizer's execution plan. The existing indexes already support the joins through efficient index lookups, while the aggregation and sorting operations remain unaffected by the additional indexes. Retaining any of the three experimental indexes would increase storage requirements and index maintenance overhead without providing a measured performance benefit for this query. Although an index on `City(population)` might benefit other queries that filter or sort individual cities by population, no such benefit was demonstrated in this experiment. Therefore, the baseline configuration is the most justified choice for Query 2.
+
+**Step 4: Explanation of Unchanged Performance:**
+The indexing designs did not improve performance because MySQL continued using the same existing indexes for all joins. The optimizer begins with a covering index scan on `AQISnapshotAQI.aqi_value`, performs indexed lookups on `AQIValueCategory` and `AQISnapshot`, and retrieves matching `City` rows through the primary key on `city_id`. Design 1's index on `AQISnapshot(no2_aqi, city_id)` was not selected because the existing composite index on the pollutant attributes already supports the join. Design 2's index on `City(population)` did not help because population is aggregated after the rows have been joined. Design 3's reordered composite index was also ignored in favor of the existing `aqi_value` index. All configurations still required temporary-table aggregation of 13,544 matched rows and sorting of the aggregated results, leaving the estimated cost unchanged at 14,168.
+
+---
+
+### 3. AQI Category of Country
+
+```sql
+SELECT t.country_name,
+       t.avg_aqi,
+       aqic.category AS avg_category
+FROM (
+    SELECT co.iso2, co.country_name, ROUND(AVG(aqisa.aqi_value)) AS avg_aqi
+    FROM Country co
+    JOIN HasCity hc ON co.iso2 = hc.iso2
+    JOIN AQISnapshot aqis ON hc.city_id = aqis.city_id
+    JOIN AQISnapshotAQI aqisa ON aqisa.co_aqi = aqis.co_aqi 
+		AND aqisa.ozone_aqi = aqis.ozone_aqi
+        AND aqisa.pm25_aqi = aqis.pm25_aqi AND aqisa.no2_aqi = aqis.no2_aqi
+    GROUP BY co.iso2, co.country_name
+) t
+JOIN AQICategory aqic
+  ON t.avg_aqi BETWEEN aqic.min_aqi_value AND aqic.max_aqi_value
+ORDER BY t.avg_aqi DESC;
+```
+
+**Baseline (Default Indexes):**
+<p align="center">
+  <img src="../images/Indexing/q3_baseline.png" alt="Query 3 Baseline" width="100%">
+</p>
+
+**Design 1: Index on `AQISnapshot(city_id)`**
+<p align="center">
+  <img src="../images/Indexing/q3_design1.png" alt="Query 3 Design 1" width="100%">
+</p>
+
+**Design 2: Index on `AQICategory(min_aqi_value, max_aqi_value)`**
+<p align="center">
+  <img src="../images/Indexing/q3_design2.png" alt="Query 3 Design 2" width="100%">
+</p>
+
+**Design 3: Index on `Country(iso2, country_name)`**
+<p align="center">
+  <img src="../images/Indexing/q3_design3.png" alt="Query 3 Design 3" width="100%">
+</p>
+
+**Final Selection & Justification:**
+*(To be completed after running tests)*
