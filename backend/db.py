@@ -1,13 +1,13 @@
-import mysql.connector
+import pymysql
 from flask import current_app, g
 
 def get_db():
     """Open one MySQL connection per request (reused within the request)."""
     if "db" not in g:
         cfg = current_app.config
-        g.db = mysql.connector.connect(
+        g.db = pymysql.connect(
             host=cfg["DB_HOST"],
-            port=cfg["DB_PORT"],
+            port=int(cfg["DB_PORT"]),
             user=cfg["DB_USER"],
             password=cfg["DB_PASSWORD"],
             database=cfg["DB_NAME"],
