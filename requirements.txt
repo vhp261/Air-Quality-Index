@@ -9,3 +9,6 @@ setuptools==84.0.0
 six==1.17.0
 tzdata==2026.6
 wheel==0.48.0
+Flask>=3.0
+cryptography>=42
+python-dotenv>=1.0
