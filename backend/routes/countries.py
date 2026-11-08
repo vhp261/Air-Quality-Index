@@ -15,7 +15,7 @@ LIMIT 15
 
 @bp.route("/cities", methods=["GET"])
 def country_cities():
-    cursor = get_db().cursor(dictionary=True)
+    cursor = get_db().cursor()
     try:
         cursor.execute(COUNTRY_CITIES_SQL)
         rows = cursor.fetchall()

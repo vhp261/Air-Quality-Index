@@ -21,7 +21,7 @@ ORDER BY people DESC
 @bp.route("/population", methods=["GET"])
 def population_per_category():
     # To do: population count per AQI Category (Our query 2 from Database Design.md)
-    cursor = get_db().cursor(dictionary=True)
+    cursor = get_db().cursor()
     try:
         cursor.execute(POPULATION_PER_CATEGORY_SQL)
         rows = cursor.fetchall()

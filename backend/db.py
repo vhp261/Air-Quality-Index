@@ -1,4 +1,5 @@
 import pymysql
+import pymysql.cursors
 from flask import current_app, g
 
 def get_db():
@@ -12,6 +13,7 @@ def get_db():
             password=cfg["DB_PASSWORD"],
             database=cfg["DB_NAME"],
             charset="utf8mb4",
+            cursorclass=pymysql.cursors.DictCursor,
         )
     return g.db
 
