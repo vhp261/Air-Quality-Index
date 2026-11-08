@@ -10,7 +10,7 @@ fetch("/api/categories/population")
   .then((res) => res.json())
   .then((rows) => {
     const list = document.getElementById("population-list");
-    list.innerHTML = rows
+    list.innerHTML = body.data
       .map((r) => `<li>${r.category}: ${r.people.toLocaleString()}</li>`)
       .join("");
   });
