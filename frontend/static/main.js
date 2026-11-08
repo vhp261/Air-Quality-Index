@@ -8,7 +8,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 // To do: fetch("/api/categories/population") (Query 2 in our Database Design.md)
 fetch("/api/categories/population")
   .then((res) => res.json())
-  .then((rows) => {
+  .then((body) => {
     const list = document.getElementById("population-list");
     list.innerHTML = body.data
       .map((r) => `<li>${r.category}: ${r.people.toLocaleString()}</li>`)
