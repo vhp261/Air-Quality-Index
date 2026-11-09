@@ -1,6 +1,4 @@
-mysql==0.0.3
 mysql-connector-python==26.10.0
-mysqlclient==2.3.0
 numpy==2.5.4
 packaging==26.3
 pandas==3.1.0
@@ -9,3 +7,6 @@ setuptools==84.0.0
 six==1.17.0
 tzdata==2026.6
 wheel==0.48.0
+Flask>=3.0
+cryptography>=42
+python-dotenv>=1.0
