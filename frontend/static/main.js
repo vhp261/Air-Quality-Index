@@ -1,9 +1,19 @@
 // World map
-const map = L.map("map").setView([20, 0], 2);
+const map = L.map("map", { preferCanvas: true }).setView([20, 0], 2);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
   attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
+
+// Color for each AQI category
+const CATEGORY_COLORS = {
+  "Good": "#00e400",
+  "Moderate": "#ffff00",
+  "Unhealthy for Sensitive Groups": "#ff7e00",
+  "Unhealthy": "#ff0000",
+  "Very Unhealthy": "#8f3f97",
+  "Hazardous": "#7e0023",
+};
 
 // To do: fetch("/api/categories/population") (Query 2 in our Database Design.md)
 fetch("/api/categories/population")
@@ -13,4 +23,21 @@ fetch("/api/categories/population")
     list.innerHTML = body.data
       .map((r) => `<li>${r.category}: ${r.people.toLocaleString()}</li>`)
       .join("");
+  });
+
+// Cities displacement on the map
+fetch("/api/cities")
+  .then((res) => res.json())
+  .then((body) => {
+    body.data.forEach((city) => {
+      L.circleMarker([city.lat, city.lng], {
+        radius: 5,
+        weight: 1,
+        color: "#333",
+        fillColor: CATEGORY_COLORS[city.category] || "#999",
+        fillOpacity: 0.85,
+      })
+        .bindTooltip(`${city.name}: AQI ${city.aqi} (${city.category})`)
+        .addTo(map);
+    });
   });
