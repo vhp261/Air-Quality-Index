@@ -12,6 +12,10 @@ Once you setup your project, please remember to submit your team formation to th
 Eash submission should be in it's own [release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). Release are specific freezes to your repository. You should submit your commit hash on canvas or google sheet. When tagging your stage, please use the tag `stage.x` where x is the number to represent the stage.
 -->
 
+## Report location
+
+The report is located at `doc/Report.md`.
+
 ## Preparing for your release (Releases Summary)
 
 stage.0: established repository for future stages + Teaminfo (see Teaminfo.md for more detail regarding our team)
