@@ -75,7 +75,7 @@ def list_cities():
 @bp.route("/<int:city_id>", methods=["GET"])
 def get_city(city_id):
     """One city (with id as city_id) detail: info, countries, latest AQI and pollutant AQI"""
-    cursor = get_db().cusor()
+    cursor = get_db().cursor()
     try:
         cursor.execute(CITY_DETAIL_SQL, (city_id, ))
         row = cursor.fetchone()
