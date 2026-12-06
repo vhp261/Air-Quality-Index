@@ -79,7 +79,7 @@ def get_city(city_id):
     try:
         cursor.execute(CITY_DETAIL_SQL, (city_id, ))
         row = cursor.fetchone()
-        if row in None:
+        if row is None:
             abort(404, description=f"City with id {city_id} not found")
 
         cursor.execute(CITY_COUNTRIES_SQL, (city_id,))
