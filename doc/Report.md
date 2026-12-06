@@ -38,7 +38,7 @@ Comparing with the Usefulness section in our proposal, here are what we achieved
 
 ![Figure 3: City details](../images/Demo/Delhi_example_Live_and_Baseline.png)
 
-*Figure 2: An example of city detail panel for Delhi, India.*
+*Figure 3: An example of city detail panel for Delhi, India.*
 
 3. **Getting AQI from both Live data and baseline:** We implemented such that the map uses the live value when one exists, and labels it as live when hovering over a city marker. This was a usefulness point we made against IQAir and Windy.com in our proposal that we could have live and baseline data in one compact view.
 
@@ -47,13 +47,16 @@ Comparing with the Usefulness section in our proposal, here are what we achieved
 ![Figure 4: All live readings records API reply for Chongqing, China.](../images/Demo/ReadingsEndpoint.png)
 *Figure 4. Live readings records API reply for Chongqing, China. Demonstration of `/api/cities/<city_id>/readings` endpoint implementation.*
 
+5. **Historical trend chart:** With the data from live readings and the implemented endpoint, we implemented a historical trend chart for each of the cities that have live readings. These charts display trend for each of the 5 pollutants as well as the overall AQI (which is essentially the worse one among the pollutants). A screenshot of this feature is displayed in Figure 5 below.
+
+![Figure 5: Historical trend chart for Montreal, Canada.](../images/Demo/HistoricalTrend.png)
+*Figure 5. Historical trend chart on the city detail panel for each city that has live readings from Open-Meteo. The city of example in this figure is Montreal, Canada.*
+
 ### What we failed to achieve or achieved partially
 
 1. **The baseline snapshot data from Kaglle is incomplete:** The dataser from Kaggle has no timestamps and no data for PM10 pollutants, so baseline values cannot be compared over time.
 
 2. **Live fetching and its limitations:** First, because we used free-tier Open-Meteo API service, we are limited to only $10000$ API calls per day, which means approximately under $400$ API calls per hour. This is a challenge for us since with only $400$ API calls, it is **not** possible to get live reading data for all cities we have in the `City` table. Hence, we have to fallback to fetching only the most populous cities in the world, trying to cover as much of the population as possible. Also, the hourly fetching program runs in Cloud Shell, so it stops when the session ends. The history therefore has gaps, which limits how useful the trends are for long-term tracking.
-
-3. **Historical trend chart:** We had the data for this feature as shown above in Figure 4. However, we did not have enough to to figure out the design of the trend chart as well as how we should display the trend chart as convenient as possible. Hence, this is a front-end feature that we will try to finish in future work.
 
 ## Advanced database programs
 
