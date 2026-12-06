@@ -1,3 +1,8 @@
 body { margin: 0; display: flex; height: 100vh; font-family: sans-serif; }
 #sidebar { width: 300px; padding: 16px; border-right: 1px solid #ddd; overflow-y: auto; }
 #map { flex: 1; }
+#city-detail { border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 12px; }
+#city-detail h2 { margin: 0 0 4px; }
+#city-detail p { margin: 4px 0; }
+.aqi-badge { border-left: 6px solid; padding-left: 8px; font-size: 18px; }
+.source { color: #777; font-size: 12px; }
