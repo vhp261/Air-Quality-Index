@@ -17,12 +17,13 @@ const CATEGORY_COLORS = {
 
 const POLLUTANT_LABELS = {
   pm25: "PM2.5",
+  pm10: "PM10",
   no2: "NO₂",
   ozone: "Ozone (O₃)",
   co: "CO",
 };
 
-// To do: fetch("/api/categories/population") (Query 2 in our Database Design.md)
+
 fetch("/api/categories/population")
   .then((res) => res.json())
   .then((body) => {
@@ -32,7 +33,7 @@ fetch("/api/categories/population")
       .join("");
   });
 
-// Cities displacement on the map
+// Cities display on the map
 fetch("/api/cities")
   .then((res) => res.json())
   .then((body) => {
@@ -44,7 +45,7 @@ fetch("/api/cities")
         fillColor: CATEGORY_COLORS[city.category] || "#999",
         fillOpacity: 0.85,
       })
-        .bindTooltip(`${city.name}: AQI ${city.aqi} (${city.category})`)
+        .bindTooltip(`${esc(city.name)}: AQI ${city.aqi} (${city.category})${city.live ? " · live" : ""}`)
         .on("click", () => showCityDetail(city.city_id))
         .addTo(map);
     });
@@ -57,6 +58,20 @@ function esc(text) {
   return div.innerHTML;
 }
 
+function pollutantList(pollutants) {
+  return Object.entries(pollutants)
+    .map(([key, value]) =>
+      `<li>${POLLUTANT_LABELS[key]}: <b>${value ?? "N/A"}</b></li>`)
+    .join("");
+}
+
+function aqiBadge(aqi, category) {
+  const color = CATEGORY_COLORS[category] || "#999";
+  return `<p class="aqi-badge" style="border-color:${color}">
+            AQI <b>${aqi}</b> · ${esc(category)}
+          </p>`;
+}
+
 function showCityDetail(cityId) {
   const panel = document.getElementById("city-detail");
   panel.hidden = false;
@@ -66,25 +81,27 @@ function showCityDetail(cityId) {
     .then((res) => res.json())
     .then((body) => {
       const c = body.data;
-      const color = CATEGORY_COLORS[c.category] || "#999";
 
-      const pollutantRows = Object.entries(c.pollutants)
-        .map(([key, value]) =>
-          `<li>${POLLUTANT_LABELS[key]}: <b>${value ?? "N/A"}</b></li>`)
-        .join("");
+      const liveHtml = c.live
+        ? `<h3>Live</h3>
+           <p class="source">Updated ${new Date(c.live.recorded_at).toLocaleString()} · Open-Meteo</p>
+           ${aqiBadge(c.live.aqi, c.live.category)}
+           <ul>${pollutantList(c.live.pollutants)}</ul>`
+        : `<p class="source">No live data for this city.</p>`;
+
+      const baselineHtml = c.aqi === null
+        ? "<p><i>No baseline air quality data for this city.</i></p>"
+        : `<h3>Baseline</h3>
+           <p class="source">Source: ${esc(c.data_source)}</p>
+           ${aqiBadge(c.aqi, c.category)}
+           <ul>${pollutantList(c.pollutants)}</ul>`;
 
       panel.innerHTML = `
         <h2>${esc(c.name)}</h2>
         <p>${esc([c.admin_region, c.countries.join(", ")].filter(Boolean).join(", "))}</p>
         <p>Population: ${c.population ? c.population.toLocaleString() : "unknown"}</p>
-        ${c.aqi === null ? "<p><i>No air quality data for this city.</i></p>"
-                          : ` <p class="aqi-badge" style="border-color:${color}">
-                                AQI <b>${c.aqi}</b> · ${esc(c.category)}
-                              </p>
-                              <h3>Pollutants (sub-AQI)</h3>
-                              <ul>${pollutantRows}</ul>
-                              <p class="source">Source: ${esc(c.data_source)}</p>`
-          }
+        ${liveHtml}
+        ${baselineHtml}
       `;
       map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 6));
     })
