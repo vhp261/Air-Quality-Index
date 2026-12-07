@@ -1,25 +1,13 @@
-from flask import Blueprint, abort, jsonify
+import pymysql
+from flask import Blueprint, abort, jsonify, request
 
 from db import get_db
 
 bp = Blueprint("cities", __name__)
 
-LIST_CITIES_SQL = """
-SELECT c.city_id, c.name, c.latitude, c.longitude,
-       sa.aqi_value, vc.category
-FROM (
-    SELECT city_id, MAX(snapshot_id) AS snapshot_id
-    FROM AQISnapshot
-    GROUP BY city_id
-) latest
-JOIN AQISnapshot s ON s.snapshot_id = latest.snapshot_id
-JOIN City c ON c.city_id = s.city_id
-JOIN AQISnapshotAQI sa ON sa.co_aqi = s.co_aqi
-    AND sa.ozone_aqi = s.ozone_aqi
-    AND sa.pm25_aqi = s.pm25_aqi
-    AND sa.no2_aqi = s.no2_aqi
-JOIN AQIValueCategory vc ON vc.aqi_value = sa.aqi_value
-"""
+# Stored procedure defined in backend/sql/list_cities.sql
+LIST_CITIES_SQL = "CALL ListCities(%s, %s, %s, %s, %s, %s)"
+SIGNAL_ERROR = 1644  # MySQL error code raised by SIGNAL in the procedure
 
 CITY_DETAIL_SQL = """
 SELECT c.city_id, c.name, c.admin_region, c.population,
@@ -51,11 +39,23 @@ ORDER BY co.country_name
 
 @bp.route("", methods=["GET"])
 def list_cities():
-    """One marker per city: location + latest AQI and its category."""
+    args = request.args
+    params = (
+        args.get("pollutant"),
+        args.get("min_aqi"),
+        args.get("max_aqi"),
+        args.get("region"),
+        args.get("sort"),
+        args.get("order"),
+    )
     cursor = get_db().cursor()
     try:
-        cursor.execute(LIST_CITIES_SQL)
+        cursor.execute(LIST_CITIES_SQL, params)
         rows = cursor.fetchall()
+    except pymysql.MySQLError as err:
+        if err.args and err.args[0] == SIGNAL_ERROR:
+            abort(400, description=err.args[1])
+        raise
     finally:
         cursor.close()
 
@@ -67,6 +67,7 @@ def list_cities():
             "lng": float(row["longitude"]),
             "aqi": row["aqi_value"],
             "category": row["category"],
+            "country": row["country_name"],
         }
         for row in rows
     ]
