@@ -191,23 +191,74 @@ def list_cities():
 
     return jsonify(data=list(markers.values()))
 
+
+
+CITY_BENCHMARK_UNION_SQL = """
+SELECT 'city_avg' AS scope,
+       c.name AS label,
+       ROUND(AVG(sa.aqi_value), 1) AS avg_aqi
+FROM City c
+JOIN AQISnapshot s ON s.city_id = c.city_id
+JOIN AQISnapshotAQI sa
+  ON sa.co_aqi = s.co_aqi
+ AND sa.ozone_aqi = s.ozone_aqi
+ AND sa.pm25_aqi = s.pm25_aqi
+ AND sa.no2_aqi = s.no2_aqi
+WHERE c.city_id = %s
+GROUP BY c.city_id, c.name
+
+UNION ALL
+
+SELECT 'country_avg' AS scope,
+       co.country_name AS label,
+       ROUND(AVG(sa.aqi_value), 1) AS avg_aqi
+FROM HasCity hc
+JOIN Country co ON co.iso2 = hc.iso2
+JOIN AQISnapshot s ON s.city_id = hc.city_id
+JOIN AQISnapshotAQI sa
+  ON sa.co_aqi = s.co_aqi
+ AND sa.ozone_aqi = s.ozone_aqi
+ AND sa.pm25_aqi = s.pm25_aqi
+ AND sa.no2_aqi = s.no2_aqi
+WHERE hc.iso2 IN (
+    SELECT hc2.iso2
+    FROM HasCity hc2
+    WHERE hc2.city_id = %s
+)
+GROUP BY co.iso2, co.country_name
+"""
+
+# Endpoint with SQL transaction
 @bp.route("/<int:city_id>", methods=["GET"])
 def get_city(city_id):
     """One city (with id as city_id) detail: info, countries, latest AQI and pollutant AQI"""
-    cursor = get_db().cursor()
+    conn = get_db()
+    cursor = conn.cursor()
     try:
         # snapshots
-        cursor.execute(CITY_DETAIL_SQL, (city_id, ))
+        cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        conn.start_transaction()
+
+        cursor.execute(CITY_DETAIL_SQL, (city_id,))
         row = cursor.fetchone()
         if row is None:
+            conn.rollback()
             abort(404, description=f"City with id {city_id} not found")
 
         cursor.execute(CITY_COUNTRIES_SQL, (city_id,))
         countries = cursor.fetchall()
+
+        cursor.execute(CITY_BENCHMARK_UNION_SQL, (city_id, city_id))
+        benchmarks = cursor.fetchall()
         # live readings
         live = fetch_latest_reading(cursor, city_id)
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         cursor.close()
+
+
     data = {
         "city_id": row["city_id"],
         "name": row["name"],
@@ -226,6 +277,7 @@ def get_city(city_id):
         },
         "data_source": row["data_source"],
         "live": live,
+        "benchmarks": benchmarks,
     }
     return jsonify(data=data)
 
