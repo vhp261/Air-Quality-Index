@@ -246,7 +246,7 @@ def get_city(city_id):
     try:
         # snapshots
         cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-        conn.start_transaction()
+        conn.begin()
 
         cursor.execute(CITY_DETAIL_SQL, (city_id,))
         row = cursor.fetchone()
@@ -261,6 +261,7 @@ def get_city(city_id):
         benchmarks = cursor.fetchall()
         # live readings
         live = fetch_latest_reading(cursor, city_id)
+        conn.commit()
     except Exception:
         conn.rollback()
         raise
