@@ -60,19 +60,25 @@ Comparing with the Usefulness section in our proposal, here are what we achieved
 
 ## Advanced database programs
 
-We think that the most useful advanced database programs are **advanced queries** and **constraints**. Advanced queries produce the jsonified data that the Javascript front-end can displays directly. An example of our advanced queries is the population per AQI category, queries for city-level latest live reading and baseline snapshot. For constraints, following are the constraints that we think helped us the most:
+Our advanced database features support map filtering, city detail comparisons, hourly trend history, and data ingestion reliability.
 
-1. **`UNIQUE (city_id, recorded_at)` in the `LiveReading` table implementation:** This constraint help us enforce one reading per city per hour, which prevent the creation of duplication points in a city's history in the case we accidentally run the fetch program twice in the same hour.
+- Stored Procedure (ListCities): Called by GET /api/cities to filter, sort, and rank city markers in a single server-side query. It uses control flow alongside a multi-table join (City, AQISnapshot, AQISnapshotAQI, AQIValueCategory, HasCity, Country), a correlated subquery (MAX(s2.snapshot_id)) for each city's latest snapshot, and CASE filtering and sorting so the frontend receives renderable map markers.
 
-2. **Foreign keys:** Foreign keys constraint from `LiveReading` to `LiveReadingAQI` to `AQIValueCategory` to `AQICategory` helps us ensure that every stored AQI value maps to a category, which we used to color the cities' circle markers and the rectangular table on the city details panel.
+- Transaction (get_city in cities.py): Runs under SET TRANSACTION ISOLATION LEVEL REPEATABLE READ with explicit start_transaction(), commit(), and rollback() so the city detail panel loads a consistent view of city metadata, latest snapshot/live readings, and CITY_BENCHMARK_UNION_SQL. Using REPEATABLE READ keeps city and country baseline comparisons consistent across queries within the request while rolling back if the city is missing or a query fails.
+
+- Triggers (live_reading_aqi_trigger and live_reading_trigger): Run BEFORE INSERT on LiveReadingAQI and LiveReading using IF conditionals to reject negative pollutant or AQI values and clamp values above 500 to 500. This protects incoming live sensor/API readings and AQI lookups before they enter the tables used by map markers, detail panels, and trend charts.
+
+- Constraints: For constraints, the following are the constraints that helped us the most:
+1. UNIQUE (city_id, recorded_at) in the LiveReading table implementation: This constraint helps us enforce one reading per city per hour, which prevents the creation of duplicate points in a city's history in the case we accidentally run the fetch program twice in the same hour.
+2. Foreign keys: Foreign key constraints from LiveReading to LiveReadingAQI to AQIValueCategory to AQICategory help us ensure that every stored AQI value maps to a category, which we used to color the cities' circle markers and the rectangular table on the city details panel.
 
 ## Technical challenges for each member
 
-1. Bill:
+1. Bill: My main challenge was building the historical trend chart on top of sparse hourly live data without changing the backend endpoints. Because readings are stored in UTC and cover only the top 200 cities with occasional gaps, I had to handle UTC date filtering and manage race conditions and Chart.js cleanup when switching cities quickly on the map. In Stage 3, analyzing why new indexes didn't reduce the EXPLAIN ANALYZE cost for Queries 1 and 2 also took some digging to trace back to cross-table sorting and existing indexes.
 
-2. Hoang:
+2. Hoang: Designing and implementing the backend API endpoints was my biggest challenge. I had used APIs before, but I had never written an API design from scratch and did not know how to start, so I worked backward from the UI and user workflows to map out the needed routes and data shapes first. I also had problem with implementing the endpoints because our team decided to use Flask, which is a library that I am unfamiliar with.
 
-3. Anh:
+3. Anh: My main challenge was building the historical trend chart on top of sparse hourly live data without changing the backend endpoints. Because readings are stored in UTC and cover only the top 200 cities with occasional gaps, I had to handle UTC date filtering and manage race conditions and Chart.js cleanup when switching cities quickly on the map. In Stage 3, analyzing why new indexes didn't reduce the EXPLAIN ANALYZE cost for Queries 1 and 2 also took some digging to trace back to cross-table sorting and existing indexes.
 
 4. Nhat: I think that the most challenging problem for me is to keep the DBMS as simple as possible such that it is simple to execute all the intended CRUD operations for the intended functionalities with at most $3$ extra processing steps from what a database advanced query can return. The way I tried to overcome this is to always design before implement and base the design on real-life entities and relationships. I found that if I keep this intuition throughout the design to the implementation process, the advanced queries are easier to handle because there is already a natural connection between the entities in real-life scenarios already.
 
