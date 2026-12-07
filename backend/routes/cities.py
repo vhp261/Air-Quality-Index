@@ -4,22 +4,23 @@ from db import get_db
 
 bp = Blueprint("cities", __name__)
 
-LIST_CITIES_SQL = """
-SELECT c.city_id, c.name, c.latitude, c.longitude,
-       sa.aqi_value, vc.category
-FROM (
-    SELECT city_id, MAX(snapshot_id) AS snapshot_id
-    FROM AQISnapshot
-    GROUP BY city_id
-) latest
-JOIN AQISnapshot s ON s.snapshot_id = latest.snapshot_id
-JOIN City c ON c.city_id = s.city_id
-JOIN AQISnapshotAQI sa ON sa.co_aqi = s.co_aqi
-    AND sa.ozone_aqi = s.ozone_aqi
-    AND sa.pm25_aqi = s.pm25_aqi
-    AND sa.no2_aqi = s.no2_aqi
-JOIN AQIValueCategory vc ON vc.aqi_value = sa.aqi_value
-"""
+LIST_CITIES_SQL = "CALL ListCities(%s, %s, %s, %s, %s, %s)"
+# LIST_CITIES_SQL = """
+# SELECT c.city_id, c.name, c.latitude, c.longitude,
+#        sa.aqi_value, vc.category
+# FROM (
+#     SELECT city_id, MAX(snapshot_id) AS snapshot_id
+#     FROM AQISnapshot
+#     GROUP BY city_id
+# ) latest
+# JOIN AQISnapshot s ON s.snapshot_id = latest.snapshot_id
+# JOIN City c ON c.city_id = s.city_id
+# JOIN AQISnapshotAQI sa ON sa.co_aqi = s.co_aqi
+#     AND sa.ozone_aqi = s.ozone_aqi
+#     AND sa.pm25_aqi = s.pm25_aqi
+#     AND sa.no2_aqi = s.no2_aqi
+# JOIN AQIValueCategory vc ON vc.aqi_value = sa.aqi_value
+# """
 
 # This one for the markers hovering data
 LIST_CITIES_LIVE_SQL = """
@@ -157,10 +158,18 @@ def parse_date_arg(name, default):
 
 @bp.route("", methods=["GET"])
 def list_cities():
-    """One marker per city: location + latest AQI and its category."""
+    args = request.args
+    params = (
+        args.get("pollutant"),
+        args.get("min_aqi"),
+        args.get("max_aqi"),
+        args.get("region"),
+        args.get("sort"),
+        args.get("order"),
+    )
     cursor = get_db().cursor()
     try:
-        cursor.execute(LIST_CITIES_SQL)
+        cursor.execute(LIST_CITIES_SQL, params)
         snapshot_rows = cursor.fetchall()
         cursor.execute(LIST_CITIES_LIVE_SQL)
         live_rows = cursor.fetchall()
