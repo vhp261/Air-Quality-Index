@@ -1,8 +1,9 @@
-body { margin: 0; display: flex; height: 100vh; font-family: sans-serif; }
-#sidebar { width: 300px; padding: 16px; border-right: 1px solid #ddd; overflow-y: auto; }
+body { margin: 0; display: flex; height: 100vh; font-family: system-ui, -apple-system, sans-serif; color: #1e293b; }
+#sidebar { width: 380px; max-width: 100vw; box-sizing: border-box; padding: 16px; border-right: 1px solid #ddd; overflow-y: auto; }
 #map { flex: 1; }
 #city-detail { border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 12px; }
 #city-detail h2 { margin: 0 0 4px; }
+#city-detail h3 { margin: 14px 0 6px; font-size: 15px; }
 #city-detail p { margin: 4px 0; }
 .aqi-badge { border-left: 6px solid; padding-left: 8px; font-size: 18px; }
 .source { color: #777; font-size: 12px; }
@@ -20,3 +21,35 @@ body { margin: 0; display: flex; height: 100vh; font-family: sans-serif; }
 #result-list .city-link:hover { text-decoration: underline; }
 #result-list .country { color: #777; font-size: 12px; }
 .aqi-chip { display: inline-block; min-width: 28px; padding: 0 4px; border-radius: 3px; font-size: 12px; text-align: center; color: #000; border: 1px solid #0003; }
+.source { color: #64748b; font-size: 12px; }
+
+.trend-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+.trend-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.trend-header h3 { margin: 0; }
+.trend-presets { display: flex; gap: 4px; }
+.trend-presets button { padding: 3px 8px; font-size: 11px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 4px; cursor: pointer; }
+.trend-presets button:hover { background: #e2e8f0; }
+.trend-presets button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+.trend-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.trend-controls label { display: flex; flex-direction: column; font-size: 11px; color: #475569; gap: 2px; }
+.trend-controls input,
+.trend-controls select { padding: 5px 6px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
+.trend-apply-btn { grid-column: 1 / -1; padding: 6px 10px; font-size: 12px; font-weight: 600; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+.trend-apply-btn:hover { background: #1d4ed8; }
+
+.trend-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.trend-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; }
+.trend-stat-label { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; }
+.trend-stat-value { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+.trend-deltas { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
+.trend-delta-chip { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #f1f5f9; color: #334155; }
+.trend-delta-up { background: #fee2e2; color: #991b1b; }
+.trend-delta-down { background: #dcfce7; color: #166534; }
+
+.trend-chart-wrap { position: relative; height: 220px; width: 100%; margin-top: 6px; }
+.trend-status { font-size: 12px; color: #64748b; margin: 6px 0; }
+.trend-error { font-size: 12px; color: #dc2626; margin: 6px 0; }
+.trend-jump-btn { margin-top: 4px; padding: 4px 8px; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; }
+.trend-jump-btn:hover { background: #e2e8f0; }
