@@ -1,5 +1,9 @@
 # <p align="center"> City-level Global Air Pollution Index: Stage 4 report</p>
 
+## Demo video link:
+
+https://mediaspace.illinois.edu/media/t/1_vl3niu1d
+
 ## Summary of Prerequisites: directions, data sources, UML diagram, schema, table implementations
 
 Overall, we made **no changes** in directions, data sources, UML diagram, schema and table implementations from previous Stages (Stage 1, 2 and 3), for which we summarize briefly in subsections below.
@@ -92,4 +96,13 @@ We believe there are many great directions for future work:
 
 3. Forecasting AQI for each of the pollutant since Open-Meteo also have API for forecasting for the next few days.
 
+## Division of labor
+
+1. Bill: Implemented list_cities stored procedure and both the back-end and front-end of functionality 3 (filtering and sorting cities), reviewing pull requests and code.
+
+2. Hoang: Designed the system of API endpoints, implemented endpoints for categories and stored transaction for AQI benchmark between live readings and baseline snapshot, documented Advanced Database Programs and Report, reviewing pull requests and code.
+
+3. Anh: Front-end design and development, implemented historical trend charts and features, reviewing pull requests and code.
+
+4. Nhat: Implemented endpoints for cities, interactive world map, live readings fetching from Open-Meteo API, live reading and baseline snapshots retrieval operations, documented Report, and video demo, reviewing pull requests and code.
 
