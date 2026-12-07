@@ -16,6 +16,10 @@ Eash submission should be in it's own [release](https://docs.github.com/en/repos
 
 The report is located at `doc/Report.md`.
 
+## Demo video link:
+
+https://mediaspace.illinois.edu/media/t/1_vl3niu1d
+
 ## Preparing for your release (Releases Summary)
 
 stage.0: established repository for future stages + Teaminfo (see Teaminfo.md for more detail regarding our team)
