@@ -11,12 +11,56 @@
     <h1>Global Air Quality</h1>
     <div id="city-detail" hidden></div>
     <!-- Front-end that are related to functionalities from this line-->
+    <section id="filter-section">
+      <h2>Filter &amp; sort cities</h2>
+      <form id="filter-form">
+        <label>Measure
+          <select name="pollutant">
+            <option value="aqi">Overall AQI</option>
+            <option value="pm25">PM2.5</option>
+            <option value="no2">NO₂</option>
+            <option value="ozone">Ozone (O₃)</option>
+            <option value="co">CO</option>
+          </select>
+        </label>
+        <div class="row">
+          <label>Min <input type="number" name="min_aqi" min="0" max="500" placeholder="0"></label>
+          <label>Max <input type="number" name="max_aqi" min="0" max="500" placeholder="500"></label>
+        </div>
+        <label>Country or region
+          <input type="text" name="region" placeholder="e.g. India, California">
+        </label>
+        <div class="row">
+          <label>Sort by
+            <select name="sort">
+              <option value="aqi">AQI value</option>
+              <option value="name">City name</option>
+              <option value="country">Country</option>
+            </select>
+          </label>
+          <label>Order
+            <select name="order">
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </label>
+        </div>
+        <div class="row buttons">
+          <button type="submit">Apply</button>
+          <button type="button" id="filter-reset">Reset</button>
+        </div>
+      </form>
+      <p id="result-count"></p>
+      <ol id="result-list"></ol>
+    </section>
+
     <h2>Population by AQI category</h2>
     <ul id="population-list"></ul>
   </aside>
   <main id="map"></main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="{{ url_for('static', filename='main.js') }}"></script>
 </body>
 </html>
