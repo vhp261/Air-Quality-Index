@@ -27,15 +27,3 @@ stage.0: established repository for future stages + Teaminfo (see Teaminfo.md fo
 stage.1: Detailed Project Description Release. Teaminfo updated with Project Title, Project Summary, and Team Name. Proposal inside doc folder as a markdown file (Proposal.md).
 
 stage.2: Conceptual Database Design detail with the UML diagram at `/doc/ConceptualDesign.md`. See **ONLY** the UML diagram at `/images/UML/CS411_City-level_AirQuality_UML_v3.png`.
-
-## Code Contribution
-
-<!--## Keeping things up-to-date
-You should make sure you keep your project root files up-to-date. Information for each file/folders are explained.
-
-## Code Contribution
-Individual code contribution will be used to evaluate individual contribution to the project. -->
-1. Nhat (nhatb2): Database Conceptual Model & Live air quality logging
-2. Bill (billn2): User Interface Implementation & Interactive air quality view
-3. Duy Anh (dahong2): Historical trend query
-4. Hoang (vhphan2): Filter and sort cities
